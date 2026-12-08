@@ -1,0 +1,26 @@
+-- =====================================================================
+-- [4-5] 판매 통계 갱신 (MERGE)
+-- =====================================================================
+-- 문제
+--   book_stats 테이블에 책별 판매 수량(취소 주문 제외)의 합계를 반영하세요.
+--     - 이미 있는 책: total_quantity 와 updated_at 을 새 값으로 수정
+--     - 없는 책: 새로 추가
+--     - updated_at 은 DATE '2026-02-10'
+--   (조회가 아니라 MERGE 문을 작성하는 문제입니다. 실행 후 book_stats 내용으로 채점합니다)
+--
+-- 채점 쿼리: SELECT book_id, total_quantity, updated_at FROM book_stats ORDER BY book_id
+--
+-- 힌트
+--   MERGE INTO 대상 t
+--   USING (원본 조회) s
+--   ON (t.키 = s.키)
+--   WHEN MATCHED THEN UPDATE SET ...
+--   WHEN NOT MATCHED THEN INSERT (...) VALUES (...);
+--   "있으면 수정, 없으면 추가(upsert)" 는 배치와 통계 작업에서 자주 씁니다.
+--
+-- @ordered
+-- @require MERGE
+-- @check SELECT book_id, total_quantity, updated_at FROM book_stats ORDER BY book_id
+-- ---------------------------------------------------------------------
+-- 아래에 SQL 을 작성하세요. (작성 전에는 ⏳ 로 표시됩니다)
+

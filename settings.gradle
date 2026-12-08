@@ -3,7 +3,7 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
-// 루트에서 열면 7개 실습 프로젝트를 한 번에 인식하기 위한 Composite Build 설정입니다.
+// 루트에서 열면 8개 실습 프로젝트를 한 번에 인식하기 위한 Composite Build 설정입니다.
 // 각 프로젝트는 독립적인 Gradle 프로젝트라서 폴더 하나만 따로 열어도 동작합니다.
 rootProject.name = 'study-practice'
 
@@ -14,3 +14,4 @@ includeBuild '03-spring-test'
 includeBuild '04-spring-security'
 includeBuild '05-middleware'
 includeBuild '06-batch'
+includeBuild '07-sql'

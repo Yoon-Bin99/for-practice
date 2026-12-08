@@ -1,0 +1,6 @@
+NAME | GRADE | JOINED_AT
+김민준 | VIP | 2024-01-15
+박도윤 | SILVER | 2024-05-20
+정하은 | GOLD | 2024-09-03
+윤지호 | BRONZE | 2025-04-01
+오태민 | BRONZE | 2026-01-20

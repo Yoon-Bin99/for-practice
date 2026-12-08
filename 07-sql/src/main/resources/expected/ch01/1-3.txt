@@ -1,0 +1,5 @@
+NAME | EMAIL
+이서연 | seoyeon@example.com
+정하은 | haeun@example.com
+윤지호 | jiho@example.com
+한예린 | yerin@example.com

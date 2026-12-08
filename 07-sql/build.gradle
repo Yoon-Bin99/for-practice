@@ -1,0 +1,27 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.study'
+version = '1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // 설치 없이 쓰는 인메모리 DB. MODE=Oracle 로 Oracle 문법(NVL, DECODE, ROWNUM, MERGE 등)을 흉내 낸다.
+    implementation 'com.h2database:h2:2.5.252'
+    // 6장 동적 SQL 실습용. 실무 SI/SM 에서 가장 많이 쓰는 SQL 매퍼.
+    implementation 'org.mybatis:mybatis:3.6.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
