@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.study.store.order.mapper.OrderMapper">
+
+    <!-- ============================================================
+         5장. 1:N 조회 (resultMap)
+         ============================================================ -->
+
+    <!--
+        TODO 5-1. 발주 헤더 + 상세 목록을 묶는 resultMap
+         - type="OrderVO"
+         - <id property="orderNo" column="order_no"/> : 이 값이 같은 행끼리 OrderVO 하나로 묶인다.
+         - <result> 로 헤더 필드: storeCd, storeNm, orderYmd, orderStatCd, orderStatNm, totalAmt, remark, regId, regDt
+         - <collection property="items" ofType="OrderItemVO"> 안에
+             <id property="itemSeq" column="item_seq"/> 와 <result> 로 goodsCd, goodsNm, orderQty, unitPrice, orderAmt
+         포인트: 조인하면 상세 3건짜리 발주는 3행으로 나온다. resultType 이면 OrderVO 3개가 되지만,
+                 resultMap 의 <id> 가 "같은 발주" 를 알아보고 1개 + items 3개로 묶어 준다.
+                 resultMap 을 쓰면 camelCase 자동 매핑이 중첩 객체(items)에는 기본으로 적용되지 않는다.
+                 그래서 필드마다 <result> 를 적는다. (빠뜨리면 그 필드는 null)
+    -->
+    <resultMap id="orderResultMap" type="OrderVO">
+        <id property="orderNo" column="TODO_5_1"/>
+    </resultMap>
+
+    <!--
+        TODO 5-2. 발주 한 건 + 상세 조회
+         - resultMap="orderResultMap" 을 쓴다. (resultType 이 아니라)
+         - tb_order o 기준으로
+             tb_store s        : 점포명 store_nm               (o.store_cd = s.store_cd)
+             tb_common_code c  : 상태명 code_nm AS order_stat_nm (group_cd = 'ORDER_STAT')
+             tb_order_item i   : 상세                         (o.order_no = i.order_no)
+             tb_goods g        : 상품명 goods_nm               (i.goods_cd = g.goods_cd)
+         - 헤더 컬럼: o.order_no, o.store_cd, s.store_nm, o.order_ymd, o.order_stat_cd, order_stat_nm, o.total_amt, o.remark, o.reg_id, o.reg_dt
+         - 상세 컬럼: i.item_seq, i.goods_cd, g.goods_nm, i.order_qty, i.unit_price, i.order_amt
+         - 조건: o.order_no = #{orderNo},  정렬: i.item_seq
+         포인트: SELECT 의 컬럼 이름(별칭)이 5-1 의 column 과 정확히 같아야 매핑된다.
+                 상세가 없는 발주도 헤더는 나와야 하므로 상세 쪽은 LEFT JOIN.
+    -->
+    <select id="selectOrderDetail" resultMap="orderResultMap">
+        SELECT TODO_5_2 FROM DUAL
+    </select>
+
+
+    <!-- ============================================================
+         6장. 채번 · 일괄 등록 · 트랜잭션
+         ============================================================ -->
+
+    <!--
+        TODO 6-1. 발주 헤더 등록 + 시퀀스로 발주번호 채번
+         - <selectKey keyProperty="orderNo" resultType="long" order="BEFORE"> 안에
+             SELECT seq_order_no.NEXTVAL FROM DUAL
+           → INSERT 전에 실행되고, 결과가 OrderVO.orderNo 에 들어간다.
+         - INSERT 컬럼: order_no, store_cd, order_ymd, order_stat_cd('REQ' 요청), total_amt, remark, reg_id, reg_dt(SYSDATE)
+         포인트: INSERT 후에 서비스가 order.getOrderNo() 로 번호를 꺼내 상세(6-2)를 넣는다.
+                 MySQL 은 useGeneratedKeys(AUTO_INCREMENT), Oracle 은 시퀀스 + selectKey 가 전형적인 조합.
+    -->
+    <insert id="insertOrder">
+        INSERT INTO TODO_6_1 VALUES (1)
+    </insert>
+
+    <!--
+        TODO 6-2. 발주 상세 일괄 등록 (INSERT 한 번에 여러 행)
+         - INSERT INTO tb_order_item (order_no, item_seq, goods_cd, order_qty, unit_price, order_amt, reg_id, reg_dt) VALUES
+           뒤에 <foreach collection="items" item="item" separator=","> 로
+             (#{orderNo}, #{item.itemSeq}, #{item.goodsCd}, #{item.orderQty}, #{item.unitPrice}, #{item.orderAmt}, #{regId}, SYSDATE)
+           를 쉼표로 이어 붙인다.
+         포인트: 반복문으로 INSERT 를 N번 부르면 DB 왕복이 N번. 한 문장으로 묶으면 1번.
+                 #{orderNo}, #{regId} 는 @Param 으로 받은 값이고, #{item.xxx} 는 반복 변수의 필드다.
+                 VALUES (...), (...) 여러 행 문법은 Oracle 23ai 부터 된다. 실무에 많은 Oracle 19c 이하에서는
+                 아래처럼 SELECT ... FROM DUAL 을 UNION ALL 로 이어 붙인다.
+                   INSERT INTO tb_order_item (컬럼 목록)
+                   foreach separator="UNION ALL" 안에  SELECT #{orderNo}, #{item.itemSeq}, ... FROM DUAL
+                 (H2 는 이 UNION ALL 방식에서 ? 의 타입을 추론하지 못해 오류가 나서, 이 실습은 VALUES 방식으로 푼다)
+                 UNION ALL 안에서는 시퀀스(NEXTVAL)를 쓸 수 없다(ORA-02287). 그래서 순번(itemSeq)은 서비스가 미리 채운다.
+                 수천 건이면 SQL 이 너무 길어지므로 나눠서 호출하거나 MyBatis 의 BATCH 실행기를 쓴다.
+    -->
+    <insert id="insertOrderItems">
+        INSERT INTO TODO_6_2 VALUES (1)
+    </insert>
+
+</mapper>

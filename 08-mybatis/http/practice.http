@@ -1,0 +1,108 @@
+### IntelliJ HTTP Client: 애플리케이션(StoreApplication)을 실행한 뒤 각 요청 왼쪽의 ▶ 버튼으로 실행
+### 콘솔에 MyBatis 가 실행한 SQL 과 바인딩 값이 찍힌다. (==>  Preparing / ==> Parameters)
+
+### [예제] 공통코드: 지역 콤보박스
+GET http://localhost:8080/api/codes/REGION
+
+### [예제] 판매 중인 음료
+GET http://localhost:8080/api/goods?categoryCd=DRINK
+
+### [1-2] 점포 한 건 (공통코드 이름 포함)
+GET http://localhost:8080/api/stores/S0003
+
+### [2장, 4-1, 4-2] 점포 목록: 앞뒤 공백이 있는 검색어, 1페이지 2건
+GET http://localhost:8080/api/stores?storeNm=%20%20유성%20&page=1&size=2
+
+### [2장] 대전 가맹점
+GET http://localhost:8080/api/stores?regionCd=DAEJEON&storeTypeCd=FRANCHISE
+
+### [2장] 폐점한 점포
+GET http://localhost:8080/api/stores?useYn=N
+
+### [4-1] 검증 실패: 페이지 크기 101 → 400
+GET http://localhost:8080/api/stores?size=101
+
+### [3-1, 4-3, 4-4] 점포 등록 (경영주 빈 문자열 → NULL)
+POST http://localhost:8080/api/stores
+Content-Type: application/json
+X-User-Id: kim
+
+{
+  "storeCd": "S0101",
+  "storeNm": "대전시청점",
+  "storeTypeCd": "DIRECT",
+  "regionCd": "DAEJEON",
+  "ownerNm": "",
+  "telNo": "042-111-0101",
+  "openYmd": "20261214"
+}
+
+### [4-3] 같은 코드로 다시 등록 → 409, code E409
+POST http://localhost:8080/api/stores
+Content-Type: application/json
+
+{
+  "storeCd": "S0101",
+  "storeNm": "중복",
+  "storeTypeCd": "DIRECT",
+  "regionCd": "DAEJEON",
+  "openYmd": "20261214"
+}
+
+### [3-2] 점포 수정: 전화번호만 (나머지는 그대로여야 함)
+PUT http://localhost:8080/api/stores/S0001
+Content-Type: application/json
+X-User-Id: editor
+
+{
+  "telNo": "042-999-9999"
+}
+
+### [3-3] 여러 점포 삭제 (S0007 은 이미 폐점이라 2건)
+DELETE http://localhost:8080/api/stores
+Content-Type: application/json
+X-User-Id: admin
+
+{
+  "storeCdList": ["S0014", "S0015", "S0007"]
+}
+
+### [5장] 발주 조회 (헤더 + 상세 3건)
+GET http://localhost:8080/api/orders/1001
+
+### [6장] 발주 등록 → 응답의 data 가 새 발주번호 (2001 부터)
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+X-User-Id: park
+
+{
+  "storeCd": "S0009",
+  "orderYmd": "20261214",
+  "remark": "주말 행사 추가",
+  "items": [
+    { "goodsCd": "G005", "orderQty": 12 },
+    { "goodsCd": "G006", "orderQty": 6 }
+  ]
+}
+
+### [6-3] 단종 상품(G012) 발주 → 422, code E422, 아무것도 저장되지 않음
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{
+  "storeCd": "S0001",
+  "orderYmd": "20261214",
+  "items": [ { "goodsCd": "G001", "orderQty": 1 }, { "goodsCd": "G012", "orderQty": 1 } ]
+}
+
+### [7-1] 일자별 매출 (S0001)
+GET http://localhost:8080/api/sales/daily?fromYmd=20261201&toYmd=20261207&storeCd=S0001
+
+### [7-2] 점포 순위 (매출 없는 점포도 0원으로)
+GET http://localhost:8080/api/sales/ranking?fromYmd=20261201&toYmd=20261207
+
+### [7-3] 상품별 매출, 수량순
+GET http://localhost:8080/api/sales/goods?fromYmd=20261201&toYmd=20261207&sortKey=qty
+
+### [7-3] 정렬값에 SQL 넣어 보기 → 기본 정렬로 나와야 함
+GET http://localhost:8080/api/sales/goods?fromYmd=20261201&toYmd=20261207&sortKey=goods_nm%3B%20DROP%20TABLE%20tb_sale
