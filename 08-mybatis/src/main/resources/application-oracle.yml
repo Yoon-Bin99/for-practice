@@ -1,0 +1,12 @@
+# 실제 Oracle 에서 돌려 보고 싶을 때 사용합니다.
+#   1) docker compose up -d          (처음 한 번은 이미지 다운로드와 DB 생성에 몇 분 걸림)
+#   2) 실행 설정의 Active profiles 에 oracle 입력, 또는 ./gradlew bootRun --args='--spring.profiles.active=oracle'
+# 계정은 docker-compose.yml 의 APP_USER / APP_USER_PASSWORD 와 같아야 합니다. (로컬 실습 전용 값)
+spring:
+  datasource:
+    url: jdbc:oracle:thin:@localhost:1521/FREEPDB1
+    username: store
+    password: store
+  h2:
+    console:
+      enabled: false

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- [예제] 완성된 Mapper XML. 실습 문제를 풀기 전에 구조를 먼저 보세요. -->
+<mapper namespace="com.study.store.code.mapper.CodeMapper">
+
+    <!--
+        공통코드 조회 (업무 공통 기능: 여러 화면이 콤보박스를 채울 때 같이 쓴다)
+        - parameterType 은 생략해도 된다. 파라미터가 하나면 #{아무이름} 으로 받을 수 있다.
+        - resultType="CodeVO" : application.yml 의 type-aliases-package 덕분에 패키지 없이 쓴다.
+        - 컬럼 code_nm → 필드 codeNm 은 map-underscore-to-camel-case 설정이 자동으로 매핑한다. (AS 별칭 불필요)
+    -->
+    <select id="selectCodeList" resultType="CodeVO">
+        SELECT group_cd,
+               code,
+               code_nm,
+               sort_ord
+          FROM tb_common_code
+         WHERE group_cd = #{groupCd}
+           AND use_yn = 'Y'
+         ORDER BY sort_ord, code
+    </select>
+
+</mapper>

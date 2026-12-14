@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.study.store.sales.mapper.SalesMapper">
+
+    <!-- ============================================================
+         7장. 통계 쿼리와 안전한 정렬
+         ============================================================ -->
+
+    <!--
+        TODO 7-1. 일자별 매출 합계
+         - tb_sale 에서 sale_ymd 가 #{fromYmd} ~ #{toYmd} 인 행을 일자별로 묶는다.
+         - storeCd 가 있으면 그 점포만 (<if>)
+         - 결과 컬럼: sale_ymd, total_qty(SUM(sale_qty)), total_amt(SUM(sale_amt)),  정렬: sale_ymd
+         포인트: 일자가 CHAR(8) 문자열이라 BETWEEN '20261201' AND '20261207' 이 그대로 범위 검색이 된다.
+                 (DATE 컬럼이라면 TO_DATE 로 변환해서 비교. 컬럼 쪽을 TO_CHAR 로 가공하면 인덱스를 못 탄다)
+    -->
+    <select id="selectDailySales" resultType="DailySalesVO">
+        SELECT TODO_7_1 FROM DUAL
+    </select>
+
+    <!--
+        TODO 7-2. 점포별 매출 순위 (매출이 없는 영업 중 점포도 0원으로 포함)
+         - tb_store s 기준으로 tb_sale sa 를 LEFT JOIN. 기간 조건은 ON 절에 둔다.
+         - 영업 중(s.use_yn = 'Y') 점포만
+         - 결과 컬럼: rnk, store_cd, store_nm, total_amt
+             total_amt = NVL(SUM(sa.sale_amt), 0)
+             rnk       = RANK() OVER (ORDER BY NVL(SUM(sa.sale_amt), 0) DESC)
+         - 정렬: rnk, store_cd
+         포인트: 기간 조건을 WHERE 에 쓰면 매출 없는 점포(sa 가 NULL)가 걸러져서 LEFT JOIN 이 INNER JOIN 이 된다.
+                 SUM 은 대상 행이 없으면 0 이 아니라 NULL 이다. 그래서 NVL.
+                 RANK 는 동점이면 같은 순위, 다음 순위는 건너뛴다. (1, 2, 2, 4)  DENSE_RANK 는 (1, 2, 2, 3)
+                 분석 함수는 GROUP BY 가 끝난 결과 위에서 돈다. 그래서 OVER 안에 SUM 을 쓸 수 있다.
+    -->
+    <select id="selectStoreRanking" resultType="StoreRankVO">
+        SELECT TODO_7_2 FROM DUAL
+    </select>
+
+    <!--
+        TODO 7-3. 상품별 매출 + 화면이 고른 정렬
+         - tb_sale sa 와 tb_goods g 를 조인해서 상품별로 묶는다. 기간 조건, storeCd 는 7-1 과 같다.
+         - 결과 컬럼: goods_cd, goods_nm, total_qty, total_amt
+         - 정렬은 #{sortKey} 값에 따라 <choose> 로 고른다.
+             'qty'  → total_qty DESC, g.goods_cd
+             'name' → g.goods_nm, g.goods_cd
+             그 외   → total_amt DESC, g.goods_cd   (null, 이상한 값 모두 기본 정렬)
+         포인트: ORDER BY 에는 #{} 를 쓸 수 없다. (#{} 는 값이라서 ORDER BY 'total_qty' 처럼 상수가 된다)
+                 그렇다고 ORDER BY ${sortKey} 로 화면 값을 그대로 붙이면 SQL 인젝션. → 허용한 값만 <choose> 로 고른다.
+                 테스트는 sortKey 에 "goods_nm; DROP TABLE tb_sale" 을 넣어 본다.
+                 OGNL 비교 함정: test="sortKey == 'q'" 처럼 한 글자는 char 로 해석돼서 String 과 같다고 안 나온다.
+                 한 글자 비교는 test="useYn == 'Y'.toString()" 또는 test='useYn == "Y"' 로 쓴다.
+    -->
+    <select id="selectGoodsSales" resultType="GoodsSalesVO">
+        SELECT TODO_7_3 FROM DUAL
+    </select>
+
+</mapper>

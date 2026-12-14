@@ -1,0 +1,20 @@
+# Oracle Database Free (개발·학습용 무료 에디션)
+#   docker compose up -d   → 처음 기동 후 "DATABASE IS READY TO USE!" 로그가 나오면 접속 가능
+#   docker compose logs -f oracle
+# 접속 정보: localhost:1521 / 서비스명 FREEPDB1 / store / store
+# 아래 비밀번호는 내 PC 에서만 쓰는 실습용 값입니다. 실제 서비스 계정에는 쓰지 마세요.
+services:
+  oracle:
+    image: gvenzl/oracle-free:slim-faststart
+    container_name: mybatis-practice-oracle
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: oracle
+      APP_USER: store
+      APP_USER_PASSWORD: store
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+
+volumes:
+  oracle-data:

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- [예제] 완성된 Mapper XML -->
+<mapper namespace="com.study.store.goods.mapper.GoodsMapper">
+
+    <!-- 공통 컬럼 목록은 <sql> 로 한 번만 쓰고 <include> 로 재사용한다 -->
+    <sql id="goodsColumns">
+        g.goods_cd,
+        g.goods_nm,
+        g.category_cd,
+        c.code_nm AS category_nm,
+        g.unit_price,
+        g.use_yn
+    </sql>
+
+    <select id="selectGoodsList" resultType="GoodsVO">
+        SELECT <include refid="goodsColumns"/>
+          FROM tb_goods g
+          LEFT JOIN tb_common_code c
+            ON c.group_cd = 'GOODS_CAT'
+           AND c.code = g.category_cd
+         WHERE g.use_yn = 'Y'
+        <if test="categoryCd != null and categoryCd != ''">
+           AND g.category_cd = #{categoryCd}
+        </if>
+         ORDER BY g.goods_cd
+    </select>
+
+    <!--
+        <foreach> 로 IN 목록 만들기.
+        collection = @Param 이름, item = 반복 변수 이름. 목록이 비면 IN () 오류가 나므로 호출하는 쪽에서 막는다.
+    -->
+    <select id="selectGoodsByCodes" resultType="GoodsVO">
+        SELECT <include refid="goodsColumns"/>
+          FROM tb_goods g
+          LEFT JOIN tb_common_code c
+            ON c.group_cd = 'GOODS_CAT'
+           AND c.code = g.category_cd
+         WHERE g.goods_cd IN
+        <foreach collection="goodsCdList" item="goodsCd" open="(" separator="," close=")">
+            #{goodsCd}
+        </foreach>
+    </select>
+
+</mapper>
